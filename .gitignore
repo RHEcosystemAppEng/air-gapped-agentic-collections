@@ -1,0 +1,26 @@
+# Model weights and large binary files
+models/cache/
+*.safetensors
+*.bin
+*.gguf
+*.ggml
+
+# Vim swap files
+*.swo
+*.swp
+*.swn
+
+# OpenCode configurations (contain cluster-specific URLs)
+opencode.json
+
+# Credentials and secrets
+.env
+.env.*
+credentials.json
+*.key
+*.pem
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
