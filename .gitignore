@@ -10,7 +10,7 @@ models/cache/
 *.swp
 *.swn
 
-# OpenCode configurations (contain cluster-specific URLs)
+# OpenCode configurations with real cluster URLs (users copy from .example files)
 opencode.json
 
 # Credentials and secrets

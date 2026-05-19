@@ -347,7 +347,7 @@ Total VRAM Usage: ~131GB across 4 GPUs (~33GB per GPU)
 
 ### Step 7: Configure OpenCode (Optional)
 
-To use this model with OpenCode, copy [opencode.json](./opencode.json) to your project directory and update the `baseURL` with your route:
+To use this model with OpenCode, copy [opencode.json.example](./opencode.json.example) to your project directory as `opencode.json` and update the `baseURL` with your route:
 
 ```bash
 # Get your route URL
@@ -355,7 +355,7 @@ ROUTE_URL=$(oc get route mixtral-8x22b-inference -n llm-models -o jsonpath='{.sp
 echo "https://$ROUTE_URL/v1"
 
 # Copy config to your project
-cp models/mixtral-8x22b-instruct/opencode.json /path/to/your/project/
+cp models/mixtral-8x22b-instruct/opencode.json.example /path/to/your/project/opencode.json
 ```
 
 Edit `opencode.json` and replace the `baseURL` value with your route URL. See the [main README](../../installation_guide.md#configure-opencode) for details on token limit tuning and running OpenCode.
@@ -369,7 +369,7 @@ Edit `opencode.json` and replace the `baseURL` value with your route URL. See th
 | Parameter | Value | Purpose |
 |-----------|-------|---------|
 | **Runtime Name** | `vllm-mixtral-8x22b-runtime` | ServingRuntime identifier |
-| **Container Image** | `vllm/vllm-openai:latest` | Official vLLM OpenAI-compatible image |
+| **Container Image** | `vllm/vllm-openai:v0.8.5` | Official vLLM OpenAI-compatible image |
 | **Model Path** | `/mnt/models/Mixtral/Mixtral-8x22B-Instruct-v0.1` | Location in PVC |
 | **GPUs** | 4 | Number of GPUs allocated (required for MoE) |
 | **Tensor Parallel Size** | 4 | Distribute model across 4 GPUs |

@@ -11,7 +11,7 @@ Each model directory contains everything needed to deploy and configure the mode
 ├── servingruntime.yaml           # vLLM ServingRuntime (engine config, GPU allocation, tool calling flags)
 ├── inferenceservice.yaml         # InferenceService in RawDeployment mode (model path, runtime reference)
 ├── route-inferenceservice.yaml   # OpenShift Route for external access (edge TLS termination)
-├── opencode.json                 # Pre-tested OpenCode configuration (provider, model, token limits)
+├── opencode.json.example         # OpenCode configuration template (copy as opencode.json, set your route URL)
 └── README.md                     # Model-specific docs: specs, deployment steps, performance data
 ```
 
@@ -75,6 +75,8 @@ resources:
 args:
   - --max-model-len=16384  # Increase from 8192
 ```
+
+> **Extending beyond the model's native context:** If you set `--max-model-len` higher than the model's `max_position_embeddings` (declared in its `config.json`), vLLM will refuse to start with a `ValueError`. To override this check, add the environment variable `VLLM_ALLOW_LONG_MAX_MODEL_LEN: "1"` to the ServingRuntime container. Use with caution — exceeding the model's trained context length may degrade output quality or cause instability.
 
 ### Reduce Memory Usage
 

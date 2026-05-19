@@ -75,7 +75,7 @@ oc create sa model-client -n llm-models
 oc adm policy add-role-to-user view system:serviceaccount:llm-models:model-client
 
 # Get token for authentication
-SA_TOKEN=$(oc sa get-token model-client -n llm-models)
+SA_TOKEN=$(oc create token model-client -n llm-models --duration=8h)
 
 # Use token in requests
 curl -k -H "Authorization: Bearer $SA_TOKEN" \
@@ -144,7 +144,7 @@ oc logs $POD -n llm-models --tail=100 | grep "POST /v1/"
 
 ```bash
 # Check events
-oc describe pod -n llm-models -l model=qwen-2.5-7b-instruct
+oc describe pod -n llm-models -l serving.kserve.io/inferenceservice=qwen-2-5-7b
 
 # Common causes:
 # - No available GPU: Check GPU allocation
@@ -157,7 +157,7 @@ oc describe pod -n llm-models -l model=qwen-2.5-7b-instruct
 
 ```bash
 # Check logs
-oc logs -n llm-models -l model=qwen-2.5-7b-instruct --tail=100
+oc logs -n llm-models -l serving.kserve.io/inferenceservice=qwen-2-5-7b --tail=100
 
 # Common issues:
 # - Model files not found: Verify PVC path

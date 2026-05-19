@@ -23,7 +23,7 @@ The most common contribution is validating and adding a new LLM model.
    | `servingruntime.yaml` | Runtime name, model path, `--tensor-parallel-size`, GPU count, memory limits |
    | `inferenceservice.yaml` | InferenceService name, runtime reference |
    | `route-inferenceservice.yaml` | Route name, service reference |
-   | `opencode.json` | Provider name, model path, `baseURL`, context/output limits |
+   | `opencode.json.example` | Provider name, model path, `baseURL` placeholder, context/output limits |
 
 3. **Write a `README.md`** for your model using the **[MODEL_README_TEMPLATE.md](models/MODEL_README_TEMPLATE.md)** as your starting point. Copy it into your model directory and fill in all `{{PLACEHOLDER}}` values:
 
@@ -60,8 +60,8 @@ When creating the deployment manifests for a new model, update the following par
 | Deployment Mode | `inferenceservice.yaml` | `annotations` | `serving.kserve.io/deploymentMode: RawDeployment` |
 | Route Target | `route-inferenceservice.yaml` | `spec.to.name` | Must match InferenceService service name |
 | TLS Termination | `route-inferenceservice.yaml` | `spec.tls.termination` | `edge` |
-| Provider/Model | `opencode.json` | `provider.*.options.baseURL` | `https://<YOUR-ROUTE-URL>/v1` |
-| Token Limits | `opencode.json` | `models.*.limit` | Tune `context` and `output` for the model |
+| Provider/Model | `opencode.json.example` | `provider.*.options.baseURL` | `https://<YOUR-ROUTE-URL>/v1` |
+| Token Limits | `opencode.json.example` | `models.*.limit` | Tune `context` and `output` for the model |
 
 #### Common Configuration Adjustments
 
@@ -115,7 +115,7 @@ models/<model-name>/
 ├── servingruntime.yaml
 ├── inferenceservice.yaml
 ├── route-inferenceservice.yaml
-├── opencode.json
+├── opencode.json.example
 └── README.md
 ```
 

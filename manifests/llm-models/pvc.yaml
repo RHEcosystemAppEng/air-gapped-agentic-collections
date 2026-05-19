@@ -7,10 +7,10 @@ metadata:
     app: llm-models
     component: storage
   annotations:
-    description: "Shared storage for multiple LLM models"
+    description: "Shared storage for multiple LLM models (RWX for multi-node scheduling)"
 spec:
   accessModes:
-    - ReadWriteOnce
+    - ReadWriteMany
   resources:
     requests:
       storage: 500Gi  # Adjust based on models you plan to deploy

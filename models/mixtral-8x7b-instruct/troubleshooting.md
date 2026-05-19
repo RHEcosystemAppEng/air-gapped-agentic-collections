@@ -76,7 +76,7 @@ oc create sa model-client -n llm-models
 oc adm policy add-role-to-user view system:serviceaccount:llm-models:model-client
 
 # Get token for authentication
-SA_TOKEN=$(oc sa get-token model-client -n llm-models)
+SA_TOKEN=$(oc create token model-client -n llm-models --duration=8h)
 
 # Use token in requests
 curl -k -H "Authorization: Bearer $SA_TOKEN" \

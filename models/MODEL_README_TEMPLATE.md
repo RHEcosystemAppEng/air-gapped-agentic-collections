@@ -143,10 +143,10 @@ curl -k https://$ROUTE_URL/metrics
 Copy the pre-tested configuration to your project directory and update the `baseURL`:
 
 ```bash
-cp models/{{MODEL_DIRECTORY}}/opencode.json /path/to/your/project/
+cp models/{{MODEL_DIRECTORY}}/opencode.json.example /path/to/your/project/opencode.json
 ```
 
-Get your route URL and edit `opencode.json`:
+Get your route URL and edit the copied `opencode.json`:
 
 ```bash
 ROUTE_URL=$(oc get route {{ROUTE_NAME}} -n llm-models -o jsonpath='{.spec.host}')
@@ -196,7 +196,7 @@ Lower `output` = shorter responses but more room for skill context.
 | Parameter | Value | Purpose |
 |-----------|-------|---------|
 | Runtime Name | `{{RUNTIME_NAME}}` | ServingRuntime identifier |
-| Container Image | `vllm/vllm-openai:latest` | vLLM OpenAI-compatible server |
+| Container Image | `vllm/vllm-openai:v0.8.5` | vLLM OpenAI-compatible server |
 | Model Path | `/mnt/models/{{VENDOR}}/{{MODEL_DIR_NAME}}` | Location in PVC |
 | GPUs | {{GPU_COUNT}} | Number of GPUs allocated |
 | Tensor Parallel Size | {{TENSOR_PARALLEL_SIZE}} | GPU parallelism (must match GPU count) |

@@ -33,23 +33,22 @@ air-gapped-agentic-collections/
 │   │   ├── servingruntime.yaml        # ServingRuntime (vLLM config)
 │   │   ├── inferenceservice.yaml      # InferenceService (KServe RawDeployment)
 │   │   ├── route-inferenceservice.yaml # OpenShift Route (HTTPS edge)
-│   │   ├── opencode.json              # OpenCode config for this model
+│   │   ├── opencode.json.example              # OpenCode config for this model
 │   │   └── troubleshooting.md         # Troubleshooting and hardening
 │   ├── mixtral-8x7b-instruct/        # Mixtral 8x7B MoE (1 GPU, ~47GB VRAM)
 │   │   ├── README.md
 │   │   ├── servingruntime.yaml
 │   │   ├── inferenceservice.yaml
 │   │   ├── route-inferenceservice.yaml
-│   │   ├── opencode.json
+│   │   ├── opencode.json.example
 │   │   └── troubleshooting.md
 │   └── mixtral-8x22b-instruct/       # Mixtral 8x22B MoE (4 GPUs, ~131GB VRAM)
 │       ├── README.md
 │       ├── servingruntime.yaml
 │       ├── inferenceservice.yaml
 │       ├── route-inferenceservice.yaml
-│       ├── opencode.json
+│       ├── opencode.json.example
 │       └── troubleshooting.md
-└── olds/                              # Deprecated / previous versions
 ```
 
 ## Model Deployment Pattern
@@ -59,7 +58,7 @@ Every model follows the same pattern:
 1. **ServingRuntime** (`servingruntime.yaml`) - Defines HOW to serve: vLLM image, model args, GPUs, resources, tool calling (hermes parser).
 2. **InferenceService** (`inferenceservice.yaml`) - Defines WHAT to serve: references the runtime and PVC. Uses `RawDeployment` (not Knative).
 3. **Route** (`route-inferenceservice.yaml`) - Exposes the model externally with TLS edge termination.
-4. **OpenCode config** (`opencode.json`) - Pre-tested configuration for the OpenCode agent.
+4. **OpenCode config** (`opencode.json.example`) - Configuration template for the OpenCode agent.
 
 All models share the same PVC (`models-storage`) and namespace (`llm-models`).
 
@@ -88,7 +87,7 @@ All models share the same PVC (`models-storage`) and namespace (`llm-models`).
 3. Pre-download model on an internet-connected machine, transfer to PVC via `model-loader` pod.
 4. Deploy model: `oc apply -f models/<model>/servingruntime.yaml && oc apply -f models/<model>/inferenceservice.yaml && oc apply -f models/<model>/route-inferenceservice.yaml`.
 5. Verify with `curl -k https://<route>/health`.
-6. Copy `opencode.json` to your project and adjust `baseURL`.
+6. Copy `opencode.json.example` to your project as `opencode.json` and set `baseURL`.
 7. Install upstream skills with Lola and execute.
 
 ## Relationship with Upstream
@@ -100,5 +99,5 @@ All models share the same PVC (`models-storage`) and namespace (`llm-models`).
 ## Development Notes
 
 - When adding support for a new model, create a directory under `models/<model>/` by copying manifests from an existing model (e.g., `qwen-2.5-7b-instruct/`) and adjusting: runtime name, model path, tensor-parallel-size, resources and limits.
-- Each new model needs: `servingruntime.yaml`, `inferenceservice.yaml`, `route-inferenceservice.yaml`, `opencode.json`, `README.md`.
-- The reference lab environment uses a Dell PowerEdge XE9680L with 8x NVIDIA H200 (143GB VRAM each), 224 cores, 2TB RAM, LVMS storage.
+- Each new model needs: `servingruntime.yaml`, `inferenceservice.yaml`, `route-inferenceservice.yaml`, `opencode.json.example`, `README.md`.
+- The reference lab environment uses NVIDIA H200 GPUs (143GB VRAM each) with LVMS storage.

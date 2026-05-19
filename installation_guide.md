@@ -12,10 +12,10 @@ For an overview of the project and its architecture, see the [main README](READM
 
 - **Red Hat OpenShift Container Platform** >= 4.19
 - **NVIDIA GPUs** available on at least one worker node (any NVIDIA GPU supported by the GPU Operator)
-- **Storage** — a StorageClass with at least **500Gi** of available capacity for model weights (e.g., LVMS, ODF, NFS)
+- **Storage** — a StorageClass that supports **ReadWriteMany** (RWX) access mode with at least **500Gi** of available capacity for model weights (e.g., ODF, NFS, LVMS with shared volumes)
 - **HuggingFace account** — required to download model weights from [huggingface.co](https://huggingface.co). Some models (e.g., Llama, Gemma) also require accepting a license agreement before download
 
-> **:warning: Note**: For air-gapped environments, all operator images and catalogs must be mirrored to your internal registry before proceeding.
+> **:warning: Note**: For air-gapped environments, all operator images and catalogs must be mirrored to your internal registry before proceeding. You must also mirror the vLLM serving image — see [Mirror the vLLM Serving Image](#mirror-the-vllm-serving-image) below.
 
 ### Operators
 
@@ -28,6 +28,32 @@ For an overview of the project and its architecture, see the [main README](READM
 - **`podman`** — for running container-based MCP servers locally
 - **`huggingface-cli`** (`pip install huggingface_hub`) — for downloading model weights
 - **AI agent** — [OpenCode](https://opencode.ai), [Claude Code](https://docs.anthropic.com/en/docs/claude-code), or [Cursor](https://cursor.com) to consume the Agentic Packs skills
+
+---
+
+## Mirror the vLLM Serving Image
+
+The ServingRuntime manifests reference `vllm/vllm-openai:v0.8.5` from Docker Hub. In an air-gapped cluster, this image must be mirrored to your internal registry before deploying any model.
+
+**On an internet-connected machine:**
+
+```bash
+# Pull the pinned vLLM image
+podman pull docker.io/vllm/vllm-openai:v0.8.5
+
+# Tag for your internal registry
+podman tag docker.io/vllm/vllm-openai:v0.8.5 <YOUR-REGISTRY>/vllm/vllm-openai:v0.8.5
+
+# Push to internal registry
+podman push <YOUR-REGISTRY>/vllm/vllm-openai:v0.8.5
+```
+
+After mirroring, update the `image:` field in each ServingRuntime manifest to point to your internal registry:
+
+```yaml
+# In models/*/servingruntime.yaml
+image: <YOUR-REGISTRY>/vllm/vllm-openai:v0.8.5
+```
 
 ---
 
@@ -244,6 +270,14 @@ ls -lh ./models/cache/${MODEL_VENDOR}/${MODEL_NAME}/
 
 #### 5.3. Package for Air-Gapped Transfer
 
+> **Disk space planning:** packaging creates a tarball alongside the downloaded weights, so you need roughly **2x the model size** in free disk space on the internet-connected machine. Reference sizes:
+>
+> | Model | Download | Peak Staging (download + tarball) |
+> |-------|----------|----------------------------------|
+> | Qwen 2.5 7B | ~15 GB | ~30 GB |
+> | Mixtral 8x7B | ~94 GB | ~188 GB |
+> | Mixtral 8x22B | ~280 GB | ~560 GB |
+
 ```bash
 export TARBALL_NAME="${MODEL_NAME}.tar.gz"
 
@@ -333,10 +367,10 @@ echo "https://$ROUTE_URL/v1"
 
 ### 2. Copy the Pre-Tested Configuration
 
-Each model directory includes an `opencode.json` file. Copy it to your project:
+Each model directory includes an `opencode.json.example` file. Copy it to your project as `opencode.json`:
 
 ```bash
-cp models/qwen-2.5-7b-instruct/opencode.json /path/to/your/project/
+cp models/qwen-2.5-7b-instruct/opencode.json.example /path/to/your/project/opencode.json
 ```
 
 ### 3. Update the Base URL
